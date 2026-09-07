@@ -1,25 +1,6 @@
-"""Sanity check on the just-trained code_v2/src/digits_train.py checkpoint.
-
-Reloads code_v2/models/source_svhn/model.pt from scratch (fresh process,
-fresh model instance, fresh data loading through code_v2/src/digits_data.py)
-and recomputes SVHN test / MNIST test / USPS test accuracy, then compares
-the recomputed SVHN test accuracy against the value digits_train.py itself
-saved into the checkpoint (`svhn_test_acc`) at the end of that same
-training run.
-
-The point is not "does the model work" (already known from training's own
-final report) but "does reloading it from disk reproduce the exact same
-number" -- a mismatch here would mean a silent preprocessing discrepancy
-(a different mean/std, a different resize, evaluation not in `.eval()`
-mode) between training-time evaluation and any later use of this
-checkpoint.
-"""
 import sys
 from pathlib import Path
 
-# See digits_train.py's module-level comment: fully-qualified `code_v2.src.xxx`
-# import, not the bare `src.xxx` the notebooks use, to avoid colliding with
-# the repo's own top-level `src/` package once the repo root is on sys.path.
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
@@ -32,10 +13,6 @@ from code_v2.src.digits_model import SmallCNN32, evaluate
 CHECKPOINT_PATH = Path(__file__).resolve().parent.parent / "models" / "source_svhn" / "model.pt"
 TARGET_DOMAINS = ["mnist", "usps"]
 BATCH_SIZE = 128
-# Deliberately loose: a real preprocessing bug changes accuracy by many
-# points, not a fraction of one, so this still catches it; a tolerance near
-# float precision would instead risk failing spuriously across CPU/MPS
-# backend differences (see digits_train.py's module docstring).
 PASS_TOLERANCE = 0.005  # 0.5 percentage points
 
 

@@ -1,57 +1,8 @@
-"""MAP training of code_v2/src/digits_model.py's SmallCNN32 on SVHN.
-
-SVHN is the source domain, chosen for the most pronounced shift toward
-MNIST: real, cluttered street-view digit photographs vs. clean
-handwritten/scanned digits -- a harder, more informative unsupervised
-domain-adaptation setting than MNIST<->USPS, whose source-only accuracy is
-already high enough to leave little room for adaptation to show an effect.
-
-Weight decay: `WEIGHT_DECAY = 1e-3` below, passed straight into `AdamW`
-(same value `bayesian_model.py::train_map` itself uses as its own default).
-Kept explicit here because it is what a later `tau_prior = weight_decay *
-N_source` last-layer Laplace fit needs (same convention as
-`har_train.py`/`code_v2/notebooks/03_bayesian_source_mnist.ipynb`, both of
-which derive `tau_prior` the same way) -- this file only trains and saves
-the checkpoint; fitting the Laplace posterior is left to the notebook that
-uses it.
-
-Not built on top of `bayesian_model.py::train_map` directly: `train_map`
-runs a fixed epoch budget with no validation split and no early stopping,
-which is fine for MNIST in `03_bayesian_source_mnist.ipynb` (3 epochs is
-enough there) but not for SVHN, which needs more epochs to converge and
-clearly overfits past its best point if left running (observed at ~24
-epochs in an earlier version of this experiment, before it was moved
-here). This file therefore holds out an internal validation split from
-SVHN train and stops on validation loss, then reuses `train_map`'s own
-optimizer convention (`AdamW`, same `weight_decay`) for the actual steps.
-
-Device: `resolve_device` picks CUDA > MPS > CPU. Both GPU backends are there
-for the same reason -- `SmallCNN32`, like the architecture used here before
-the move to `code_v2`, hits an unreasonably slow conv path in a CPU-only
-PyTorch build (measured on the previous architecture: ~24x slower per
-training step than MPS). On the machine these results were last produced on
-(GTX 1650, torch 2.5.1+cu121) CUDA is what actually gets selected, and a
-full run is ~50 seconds.
-
-Determinism: seeding alone is NOT enough on CUDA -- cuDNN autotunes its
-convolution algorithms and uses non-deterministic kernels, so two runs at
-the same seed diverge. Measured here at seed=2019: early stopping at epoch
-14 vs 13, svhn test 88.08% vs 87.71%, mnist 60.55% vs 57.13%. That ~3pp
-drift is the same order as the across-seed std the multi-seed notebook
-reports, so `train_source_model` pins `cudnn.deterministic=True` and
-`cudnn.benchmark=False`; two runs are then bit-identical (verified).
-"""
 import os
 import sys
 import time
 from pathlib import Path
 
-# Repo root on sys.path with the fully-qualified `code_v2.src.xxx` form below
-# (not the bare `src.xxx` the notebooks use) -- the repo also has its own
-# top-level `src/` package (main project), which has an `__init__.py` and
-# therefore always wins name resolution for a bare `src` once the repo root
-# is anywhere on sys.path, shadowing `code_v2/src` silently. Fully qualifying
-# the import avoids that collision regardless of the caller's cwd.
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
@@ -78,11 +29,7 @@ CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "models" / "source_svh
 
 
 def resolve_device(device_name: str | None = None) -> torch.device:
-    """Resolve the preferred training device, with CUDA > MPS > CPU.
 
-    Users may override via `--device cuda|mps|cpu` or the environment variable
-    `BAYESIAN_EXO_DEVICE`.
-    """
     override = (device_name or os.environ.get("BAYESIAN_EXO_DEVICE") or "").strip().lower()
     if override:
         if override in {"cuda", "gpu"}:
@@ -113,30 +60,13 @@ else:
 
 
 def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, verbose: bool = True) -> dict:
-    """Trains one SVHN source model end-to-end for a given `seed` -- the
-    internal train/val split, the weight init, and the minibatch order all
-    re-derive from it. Used by both `main()` below (single run, `seed=SEED
-    =2019`, saves a checkpoint) and `code_v2/notebooks/15_digits_multiseed.ipynb`
-    (5 independent calls, one per seed, nothing saved to disk -- kept in
-    memory for that notebook's own aggregation).
 
-    Returns a dict with `model`, `mean`, `std`, `weight_decay`,
-    `n_source_train`, `source_test_acc`, `target_test_acc`, `train_time`,
-    `n_epochs_run` -- everything a caller needs to fit a Laplace posterior
-    afterwards without re-doing any of this."""
     target_domains = [d for d in ["mnist", "usps", "svhn"] if d != source_domain]
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     np.random.seed(seed)
-    # I soli seed NON bastano su CUDA: cuDNN sceglie gli algoritmi di convoluzione
-    # con un autotuner e usa kernel non deterministici, quindi due run con lo
-    # STESSO seed divergono. Misurato direttamente su questa macchina (GTX 1650,
-    # torch 2.5.1+cu121, seed=2019): early stopping all'epoca 14 vs 13,
-    # svhn test 88.08% vs 87.71%, mnist 60.55% vs 57.13% -- una deriva di ~3pp
-    # sui target, dello stesso ordine della std fra seed diversi riportata dal
-    # notebook multi-seed, che quindi senza queste due righe misura in parte
-    # rumore di esecuzione invece che varianza di inizializzazione.
+
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     if verbose:
@@ -254,13 +184,7 @@ def main():
         "source_std": result["std"],
         "weight_decay": result["weight_decay"],
         "n_source_train": result["n_source_train"],
-        # Indici (dentro svhn_train.npz) delle immagini che l'ottimizzatore ha
-        # effettivamente visto, cioe' lo split interno di training senza la
-        # validazione dell'early stopping. Servono al fit di Laplace: theta_MAP
-        # e' il modo di (CE sommata su QUESTI punti + tau/2 ||theta||^2) con
-        # tau = weight_decay * n_source_train, quindi l'Hessiana va assemblata
-        # sugli stessi punti -- altrimenti termine di verosimiglianza e termine
-        # di prior finiscono su due N diversi.
+
         "train_indices": result["train_indices"],
         "feature_dim": result["feature_dim"],
         "n_classes": result["n_classes"],
