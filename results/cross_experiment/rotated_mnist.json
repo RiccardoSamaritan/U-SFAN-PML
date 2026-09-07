@@ -1,0 +1,24 @@
+{
+  "experiment": "rotated_mnist",
+  "source": "mnist_clean",
+  "targets": {
+    "rotated_30": {
+      "shot_im": {
+        "pre_mean": 0.7094,
+        "pre_std": 0.017533539289031206,
+        "post_mean": 0.8093999999999999,
+        "post_std": 0.014664583185348305,
+        "delta_mean": 0.1,
+        "delta_std": 0.016143884290962977
+      },
+      "u_sfan": {
+        "pre_mean": 0.7094,
+        "pre_std": 0.017533539289031206,
+        "post_mean": 0.8272999999999999,
+        "post_std": 0.022075438840485167,
+        "delta_mean": 0.1179,
+        "delta_std": 0.014108508071373125
+      }
+    }
+  }
+}
