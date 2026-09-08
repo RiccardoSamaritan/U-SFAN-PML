@@ -97,7 +97,7 @@ def fit_laplace_and_check_convergence(model, Phi_aug_train: np.ndarray, tau_prio
         M_FIXED = M_REFERENCE
     if verbose:
         print(f"M_FIXED = {M_FIXED}" + ("" if M_FIXED != M_REFERENCE or point_ok[-1] else
-                                        " (nessuna finestra di stabilità trovata, fallback a M_REFERENCE)"))
+                                        " (no stability window found, falling back to M_REFERENCE)"))
 
     return dict(laplace=laplace, M_FIXED=M_FIXED, convergence=convergence, ref_epi=ref_epi)
 
@@ -148,5 +148,5 @@ def run_three_arm_adaptation(model, laplace, X_target_by_domain: dict, y_target_
                 n_classes_used=n_classes_used)
             if verbose:
                 print(f"{domain}/{arm} (seed={seed}): pre={100*acc_pre:.2f}%  post={100*acc_post:.2f}%  "
-                      f"delta={100*(acc_post-acc_pre):+.2f}pp  classi={n_classes_used}/2")
+                      f"delta={100*(acc_post-acc_pre):+.2f}pp  classes={n_classes_used}/2")
     return adaptation_results

@@ -69,7 +69,7 @@ def main():
     print(f"checkpoint: {ckpt_path}")
     print(f"source domain: {ckpt['source_domain']}  seed: {ckpt['seed']}")
     print(f"weight_decay: {ckpt['weight_decay']}  n_source_train: {ckpt['n_source_train']}")
-    print(f"vocabolario: {len(vocab)} termini")
+    print(f"vocabulary: {len(vocab)} terms")
 
     model = build_model()
     model.load_state_dict(ckpt["state_dict"])
@@ -77,7 +77,7 @@ def main():
 
     domain = ckpt["source_domain"]
     print(f"\n[1/2] Recomputing {domain} test accuracy "
-          f"(stesso split stratificato, seed={ckpt['seed']})...")
+          f"(same stratified split, seed={ckpt['seed']})...")
     counts_source, labels_source = load_domain(domain)
     _, _, test_idx = stratified_split(labels_source, VAL_FRACTION, TEST_FRACTION, ckpt["seed"])
     X_test_sparse = transform_tfidf([counts_source[i] for i in test_idx], vocab, transformer)

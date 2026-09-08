@@ -1,8 +1,8 @@
-"""Riusa `MLPClassifier` da `code_v2/src/bayesian_model.py` (la sola delle
-due copie del progetto -- `src/bayesian.py` non la espone -- verificato
-prima di scegliere) per il source model sentiment. Nessuna nuova classe:
-stessa interfaccia `.features(x)`/`.h`/`.g` già usata da tutta la pipeline
-bayesiana (Laplace sull'ultimo layer inclusa)."""
+"""Reuses `MLPClassifier` from `code_v2/src/bayesian_model.py` (the only
+one of the project's two copies -- `src/bayesian.py` doesn't expose it --
+verified before choosing) for the sentiment source model. No new class:
+same `.features(x)`/`.h`/`.g` interface already used by the whole
+Bayesian pipeline (including last-layer Laplace)."""
 import sys
 from pathlib import Path
 
@@ -11,9 +11,9 @@ sys.path.insert(0, str(ROOT))
 
 from code_v2.src.bayesian_model import MLPClassifier  # noqa: E402
 
-IN_DIM = 5000       # dimensione dei vettori TF-IDF (data_utils.fit_tfidf, max_features=5000)
+IN_DIM = 5000       # dimension of the TF-IDF vectors (data_utils.fit_tfidf, max_features=5000)
 HIDDEN = 128
-FEATURE_DIM = 64    # K*Dp = 2*(64+1) = 130: Hessiana piccolissima, nessun problema di scala
+FEATURE_DIM = 64    # K*Dp = 2*(64+1) = 130: tiny Hessian, no scaling issues
 N_CLASSES = 2
 
 

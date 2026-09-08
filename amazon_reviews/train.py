@@ -1,18 +1,18 @@
-"""MAP training di `model.build_model()` su electronics come source.
+"""MAP training of `model.build_model()` on electronics as the source.
 
-Perché electronics come source: è uno dei quattro domini del Multi-Domain
-Sentiment Dataset che la letteratura (Blitzer et al. 2007; lavori
-successivi di domain adaptation su questo stesso dataset) riporta
-tipicamente come più "neutro"/meno gergale, con shift più contenuto verso
-gli altri domini -- ma questo script verifica empiricamente le tre
-accuracy source-only (electronics -> books/dvd/kitchen) invece di
-assumerlo, e la scelta del target per un eventuale adattamento successivo
-andrà fatta sul dominio con lo shift osservato più marcato (accuracy più
-bassa), non sul dominio previsto dalla sola premessa.
+Why electronics as source: it's one of the four domains of the
+Multi-Domain Sentiment Dataset that the literature (Blitzer et al. 2007;
+subsequent domain-adaptation work on this same dataset) typically reports
+as more "neutral"/less jargon-heavy, with a smaller shift toward the
+other domains -- but this script empirically verifies the three
+source-only accuracies (electronics -> books/dvd/kitchen) instead of
+assuming it, and the choice of target for any subsequent adaptation
+should be made on the domain with the most pronounced observed shift
+(lowest accuracy), not on the domain predicted from the premise alone.
 
-TF-IDF (vocabolario + IDF) fittato SOLO sul train split di electronics
-(`data_utils.fit_tfidf`), applicato invariato al val/test split di
-electronics e a tutti gli altri tre domini -- stesso principio di
+TF-IDF (vocabulary + IDF) fitted ONLY on electronics's train split
+(`data_utils.fit_tfidf`), applied unchanged to electronics's val/test
+split and to all three other domains -- same principle as
 `compute_source_stats` in `code_v2/src/digits_data.py`.
 """
 import sys
@@ -84,7 +84,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
 
     t_load0 = time.time()
     if verbose:
-        print(f"Caricamento dominio source ({source_domain}, seed={seed})...")
+        print(f"Loading source domain ({source_domain}, seed={seed})...")
     counts_source, labels_source = load_domain(source_domain)
     train_idx, val_idx, test_idx = stratified_split(labels_source, VAL_FRACTION, TEST_FRACTION, seed)
     train_counts = [counts_source[i] for i in train_idx]
@@ -95,7 +95,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
     load_time = time.time() - t_load0
     if verbose:
         print(f"  train={len(train_idx)}  val={len(val_idx)}  test={len(test_idx)}  "
-              f"vocabolario={len(vocab)} termini  (caricamento+vettorizzazione: {load_time:.1f}s)")
+              f"vocabulary={len(vocab)} terms  (loading+vectorization: {load_time:.1f}s)")
 
     X_train, y_train = to_tensor(X_train_sparse, labels_source[train_idx])
     X_val, y_val = to_tensor(X_val_sparse, labels_source[val_idx])
@@ -133,7 +133,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
             patience_counter += 1
             if patience_counter >= PATIENCE:
                 if verbose:
-                    print(f"Early stopping all'epoca {epoch + 1} (best val_loss={best_val_loss:.4f})")
+                    print(f"Early stopping at epoch {epoch + 1} (best val_loss={best_val_loss:.4f})")
                 break
     model.load_state_dict(best_state)
     train_time = time.time() - t_train0
@@ -142,7 +142,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
     source_test_acc, _ = evaluate(model, test_loader)
 
     if verbose:
-        print("Valutazione (nessun adattamento) sugli altri domini come target...")
+        print("Evaluation (no adaptation) on the other domains as targets...")
     target_acc = {}
     for domain in target_domains:
         counts_t, labels_t = load_domain(domain)
@@ -152,7 +152,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
         acc, _ = evaluate(model, loader)
         target_acc[domain] = acc
         if verbose:
-            print(f"  {domain:>12s} (target, nessun adattamento): {100*acc:.2f}%")
+            print(f"  {domain:>12s} (target, no adaptation): {100*acc:.2f}%")
 
     return dict(
         model=model, vocab=vocab, transformer=transformer,
@@ -185,18 +185,18 @@ def main():
     import pickle
     with open(CHECKPOINT_DIR / "tfidf_transformer.pkl", "wb") as f:
         pickle.dump(transformer, f)
-    print(f"Salvato checkpoint in {CHECKPOINT_DIR}")
+    print(f"Checkpoint saved to {CHECKPOINT_DIR}")
 
     print("\n" + "=" * 60)
-    print("RIEPILOGO")
+    print("SUMMARY")
     print("=" * 60)
-    print(f"Tempo caricamento+vettorizzazione: {result['load_time']:.1f}s")
-    print(f"Tempo training: {result['train_time']:.1f}s ({result['n_epochs_run']} epoche)")
+    print(f"Loading+vectorization time: {result['load_time']:.1f}s")
+    print(f"Training time: {result['train_time']:.1f}s ({result['n_epochs_run']} epochs)")
     print(f"{SOURCE_DOMAIN} (source) test accuracy: {100*source_test_acc:.2f}%")
     for domain in TARGET_DOMAINS:
-        print(f"{domain:>12s} (target, nessun adattamento): {100*target_acc[domain]:.2f}%")
+        print(f"{domain:>12s} (target, no adaptation): {100*target_acc[domain]:.2f}%")
     worst_domain = min(target_acc, key=target_acc.get)
-    print(f"\nShift più marcato: {worst_domain} (accuracy più bassa fra i target, "
+    print(f"\nMost pronounced shift: {worst_domain} (lowest accuracy among targets, "
           f"{100*target_acc[worst_domain]:.2f}%)")
 
 
