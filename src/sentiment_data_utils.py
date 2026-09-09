@@ -95,7 +95,7 @@ def build_vocabulary(counts_list: list, max_features: int = 5000) -> dict:
     count) in `counts_list` -- to be called ONLY on the source (train
     split), never on target or on validation/test portions, same
     principle already used for `compute_source_stats` in
-    `code_v2/src/digits_data.py`."""
+    `src/digits_data.py`."""
     freq = Counter()
     for counts in counts_list:
         freq.update(counts)

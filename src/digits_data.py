@@ -19,7 +19,7 @@ def _load_raw(domain: str, split: str) -> tuple:
     npz_path = DATA_DIR / f"{domain}_{split}.npz"
     if not npz_path.exists():
         raise FileNotFoundError(f"{npz_path} not found -- run "
-                                f"code_v2/notebooks/08_digits_data.ipynb first")
+                                f"notebooks/08_digits_data.ipynb first")
     npz = np.load(npz_path)
     return npz["X"], npz["y"]
 
@@ -60,7 +60,7 @@ def load_domain(domain: str, split: str, mean: float, std: float) -> tuple:
 
 
 if __name__ == "__main__":
-    print("Image counts per domain/split (code_v2/data/digits/*.npz):")
+    print("Image counts per domain/split (data/digits/*.npz):")
     print("-" * 60)
     for domain in DOMAINS:
         for split in ["train", "test"]:

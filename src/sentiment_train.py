@@ -1,4 +1,4 @@
-"""MAP training of `model.build_model()` on electronics as the source.
+"""MAP training of `sentiment_model.build_model()` on electronics as the source.
 
 Why electronics as source: it's one of the four domains of the
 Multi-Domain Sentiment Dataset that the literature (Blitzer et al. 2007;
@@ -11,9 +11,9 @@ should be made on the domain with the most pronounced observed shift
 (lowest accuracy), not on the domain predicted from the premise alone.
 
 TF-IDF (vocabulary + IDF) fitted ONLY on electronics's train split
-(`data_utils.fit_tfidf`), applied unchanged to electronics's val/test
-split and to all three other domains -- same principle as
-`compute_source_stats` in `code_v2/src/digits_data.py`.
+(`sentiment_data_utils.fit_tfidf`), applied unchanged to electronics's
+val/test split and to all three other domains -- same principle as
+`compute_source_stats` in `src/digits_data.py`.
 """
 import sys
 import time
@@ -24,9 +24,9 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data_utils import DOMAINS, fit_tfidf, load_domain, stratified_split, transform_tfidf  # noqa: E402
-from model import build_model  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.sentiment_data_utils import DOMAINS, fit_tfidf, load_domain, stratified_split, transform_tfidf  # noqa: E402
+from src.sentiment_model import build_model  # noqa: E402
 
 SOURCE_DOMAIN = "electronics"
 TARGET_DOMAINS = [d for d in DOMAINS if d != SOURCE_DOMAIN]
@@ -41,7 +41,7 @@ BATCH_SIZE = 64
 MAX_EPOCHS = 60
 PATIENCE = 8
 
-CHECKPOINT_DIR = Path(__file__).resolve().parent / "models" / f"source_{SOURCE_DOMAIN}"
+CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "models" / f"source_{SOURCE_DOMAIN}"
 
 
 def evaluate(model: nn.Module, loader: DataLoader) -> tuple:
@@ -69,7 +69,7 @@ def train_source_model(seed: int = SEED, source_domain: str = SOURCE_DOMAIN, ver
     vocabulary fitted on that split, the weight init, the minibatch order)
     is re-derived from it, not just the optimizer's random draws. Used by
     both `main()` below (single run, `seed=SEED=42`, saves a checkpoint)
-    and `amazon_reviews/sentiment_multiseed.ipynb` (5 independent calls,
+    and `notebooks/sentiment_multiseed.ipynb` (5 independent calls,
     one per seed, nothing saved to disk -- kept in memory for that
     notebook's own aggregation).
 

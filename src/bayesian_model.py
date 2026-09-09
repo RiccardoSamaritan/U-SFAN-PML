@@ -325,7 +325,7 @@ def mcmc_posterior(Phi, y, K, tau, n_samples=4000, burn_in=1000, step=0.05,
 
 
 # ======================================================================
-# Controllo eseguibile: `python -m code_v2.src.bayesian_model`
+# Controllo eseguibile: `python -m src.bayesian_model`
 # ======================================================================
 
 def demo():

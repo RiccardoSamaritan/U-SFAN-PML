@@ -1,14 +1,14 @@
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from code_v2.src.digits_data import load_domain
-from code_v2.src.digits_model import SmallCNN32, evaluate
+from src.digits_data import load_domain
+from src.digits_model import SmallCNN32, evaluate
 
 CHECKPOINT_PATH = Path(__file__).resolve().parent.parent / "models" / "source_svhn" / "model.pt"
 TARGET_DOMAINS = ["mnist", "usps"]
@@ -18,7 +18,7 @@ PASS_TOLERANCE = 0.005  # 0.5 percentage points
 
 def main():
     if not CHECKPOINT_PATH.exists():
-        print(f"ERROR: {CHECKPOINT_PATH} not found -- run code_v2/src/digits_train.py first")
+        print(f"ERROR: {CHECKPOINT_PATH} not found -- run src/digits_train.py first")
         sys.exit(1)
 
     ckpt = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
@@ -28,7 +28,7 @@ def main():
             sys.exit(1)
 
     print("=" * 60)
-    print("Verifying code_v2 digits source checkpoint")
+    print("Verifying digits source checkpoint")
     print("=" * 60)
     print(f"checkpoint: {CHECKPOINT_PATH}")
     print(f"source domain: {ckpt['source_domain']}  seed: {ckpt['seed']}")

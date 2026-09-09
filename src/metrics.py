@@ -1,6 +1,6 @@
 """Metriche di shift e di detection OOD.
 
-Consumatori effettivi dentro code_v2 (verificato, non assunto):
+Consumatori effettivi (verificato, non assunto):
   auroc, rejection_curve                      -> 05_shift_mnist, 12_digits_shift_adapt
   reliability_bins, expected_calibration_error -> 11_digits_calibration, 12_digits_shift_adapt
   mmd_rbf, median_gamma                        -> nessuno (vedi sotto)
@@ -8,20 +8,21 @@ Consumatori effettivi dentro code_v2 (verificato, non assunto):
 - `mmd_rbf`        : Maximum Mean Discrepancy con kernel RBF, misura di shift fra
                     due insiemi di feature (proxy di distanza fra distribuzioni,
                     calcolata nello spazio delle feature, non sull'input grezzo).
-                    NON usata da alcun notebook di code_v2: tutte le tracce qui
-                    misurano lo shift con l'incertezza epistemica (AUROC), che è
-                    il segnale di cui il progetto vuole dimostrare la validità.
-                    Tenuta perché è il termine di confronto naturale se si
-                    volesse mostrare che l'epistemica batte (o no) una misura di
+                    NON usata da alcun notebook: tutte le tracce qui misurano lo
+                    shift con l'incertezza epistemica (AUROC), che è il segnale
+                    di cui il progetto vuole dimostrare la validità. Tenuta
+                    perché è il termine di confronto naturale se si volesse
+                    mostrare che l'epistemica batte (o no) una misura di
                     distanza fra distribuzioni puramente geometrica.
 - `auroc`         : area sotto la ROC, per valutare uno score di incertezza come
                     rivelatore OOD (rank-based, senza dipendenze esterne).
 - `rejection_curve`: accuratezza in funzione della copertura, rifiutando i punti a
                     più alta incertezza.
 - `reliability_bins`, `expected_calibration_error`: calibrazione (ECE, reliability
-                    diagram). Portate qui, invariate nella matematica, da
-                    src/calibration.py del progetto principale (che non ha un
-                    equivalente in code_v2) -- usate dai notebook digits.
+                    diagram). Portate qui, invariate nella matematica, da un
+                    modulo `calibration.py` di una versione precedente del
+                    progetto (rimosso, mai avuto un equivalente qui) -- usate
+                    dai notebook digits.
 """
 import numpy as np
 
@@ -135,7 +136,7 @@ def expected_calibration_error(probs: np.ndarray, y: np.ndarray, n_bins: int = 1
 def summarize_seed_results(results_per_seed: dict, seeds: list, arms: list, path_fn) -> dict:
     """Aggrega, per ogni `arm`, l'accuratezza pre/post-adattamento sui vari
     seed in media +- std, stampando la stessa tabella che ogni notebook
-    multiseed di code_v2 stampa. `path_fn(results_per_seed, seed, arm) ->
+    multiseed stampa. `path_fn(results_per_seed, seed, arm) ->
     (acc_pre, acc_post)` lascia al chiamante il compito di navigare la
     propria struttura di risultati per-seed (es. un `results_per_seed[seed]
     ["adaptation"][arm]` piatto, oppure annidato di un livello in più per
@@ -159,7 +160,7 @@ def summarize_seed_results(results_per_seed: dict, seeds: list, arms: list, path
 def wilcoxon_report(summary: dict, arm_a: str, arm_b: str) -> tuple:
     """Test di Wilcoxon a coppie fra i delta di accuratezza per-seed di due
     arm (`summary` da `summarize_seed_results`), stampato nello stesso
-    formato di ogni notebook multiseed di code_v2. Ritorna (stat, p)."""
+    formato di ogni notebook multiseed. Ritorna (stat, p)."""
     from scipy.stats import wilcoxon
     d_a, d_b = summary[arm_a]["delta"], summary[arm_b]["delta"]
     stat, p = wilcoxon(d_a, d_b)

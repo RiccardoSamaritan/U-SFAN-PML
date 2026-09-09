@@ -3,7 +3,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 import numpy as np
@@ -11,8 +11,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset, random_split
 
-from code_v2.src.digits_data import compute_source_stats, load_domain
-from code_v2.src.digits_model import SmallCNN32, evaluate
+from src.digits_data import compute_source_stats, load_domain
+from src.digits_model import SmallCNN32, evaluate
 
 SOURCE_DOMAIN = "svhn"
 TARGET_DOMAINS = ["mnist", "usps"]
@@ -26,6 +26,9 @@ VAL_FRACTION = 0.1
 SEED = 2019
 
 CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "models" / "source_svhn"
+# NOTE: ROOT_DIR above already resolves to the repo root now that this file
+# lives in <root>/src/ (which used to live one level deeper, under code_v2/src/),
+# so "parent.parent" here is <root>/models/source_svhn -- correct as-is.
 
 
 def resolve_device(device_name: str | None = None) -> torch.device:

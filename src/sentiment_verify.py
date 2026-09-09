@@ -1,6 +1,6 @@
-"""Sanity check on the just-trained amazon_reviews/train.py checkpoint.
+"""Sanity check on the just-trained src/sentiment_train.py checkpoint.
 
-Same convention as code_v2/src/digits_verify.py: reload the checkpoint
+Same convention as src/digits_verify.py: reload the checkpoint
 from scratch (fresh process, fresh model instance, fresh data
 loading/vectorization), recompute electronics (source) test accuracy and
 the three target accuracies, and compare against the values train.py
@@ -18,11 +18,11 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data_utils import load_domain, stratified_split, transform_tfidf  # noqa: E402
-from model import build_model  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.sentiment_data_utils import load_domain, stratified_split, transform_tfidf  # noqa: E402
+from src.sentiment_model import build_model  # noqa: E402
 
-CHECKPOINT_DIR = Path(__file__).resolve().parent / "models" / "source_electronics"
+CHECKPOINT_DIR = Path(__file__).resolve().parent.parent / "models" / "source_electronics"
 VAL_FRACTION = 0.15
 TEST_FRACTION = 0.15
 # Deliberately loose, same rationale as digits_verify.py: a real
@@ -50,13 +50,13 @@ def main():
     ckpt_path = CHECKPOINT_DIR / "model.pt"
     transformer_path = CHECKPOINT_DIR / "tfidf_transformer.pkl"
     if not ckpt_path.exists() or not transformer_path.exists():
-        print(f"ERROR: {ckpt_path} or {transformer_path} not found -- run amazon_reviews/train.py first")
+        print(f"ERROR: {ckpt_path} or {transformer_path} not found -- run src/sentiment_train.py first")
         sys.exit(1)
 
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     for required_key in ("source_test_acc", "target_test_acc", "vocab", "seed"):
         if required_key not in ckpt:
-            print(f"ERROR: checkpoint has no '{required_key}' -- re-run amazon_reviews/train.py to regenerate it")
+            print(f"ERROR: checkpoint has no '{required_key}' -- re-run src/sentiment_train.py to regenerate it")
             sys.exit(1)
 
     with open(transformer_path, "rb") as f:
@@ -64,7 +64,7 @@ def main():
     vocab = ckpt["vocab"]
 
     print("=" * 60)
-    print("Verifying amazon_reviews sentiment source checkpoint")
+    print("Verifying sentiment source checkpoint")
     print("=" * 60)
     print(f"checkpoint: {ckpt_path}")
     print(f"source domain: {ckpt['source_domain']}  seed: {ckpt['seed']}")

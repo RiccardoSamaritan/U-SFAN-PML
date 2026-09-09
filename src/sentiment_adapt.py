@@ -1,15 +1,13 @@
 """Laplace fit + MC-convergence check + BALD decomposition + 2-arm
-source-free adaptation for the amazon_reviews sentiment pipeline --
-extracted from the cells originally written inline in
-`sentiment_calibration.ipynb` (single seed) so that both it and
-`sentiment_multiseed.ipynb` (5 seeds) call the same code instead of each
-carrying its own copy.
+source-free adaptation for the sentiment pipeline -- extracted from the
+cells originally written inline in `sentiment_calibration.ipynb` (single
+seed) so that both it and `sentiment_multiseed.ipynb` (5 seeds) call the
+same code instead of each carrying its own copy.
 
-Depends on `code_v2.src.bayesian_model` (LastLayerLaplace, extract,
-augment, head_weights) and `code_v2.src.digits_adapt` (adapt_target,
-already verified compatible with `MLPClassifier`'s
-`.features(x)`/`.g`/`.h` interface -- no changes made there).
-"""
+Depends on `src.bayesian_model` (LastLayerLaplace, extract, augment,
+head_weights) and `src.digits_adapt` (adapt_target, already verified
+compatible with `MLPClassifier`'s `.features(x)`/`.g`/`.h` interface --
+no changes made there)."""
 import sys
 from pathlib import Path
 
@@ -21,8 +19,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from code_v2.src.bayesian_model import LastLayerLaplace, augment, extract, head_weights  # noqa: E402
-from code_v2.src.digits_adapt import adapt_target  # noqa: E402
+from src.bayesian_model import LastLayerLaplace, augment, extract, head_weights  # noqa: E402
+from src.digits_adapt import adapt_target  # noqa: E402
 
 M_VALUES = [50, 100, 250, 500, 1000, 2000, 3000, 4000]
 M_REFERENCE = 5000
@@ -53,7 +51,7 @@ def fit_laplace_and_check_convergence(model, Phi_aug_train: np.ndarray, tau_prio
     M_REFERENCE, require both relative (1%) and absolute (2% of the max
     observed) deviation under threshold for 3 consecutive M values,
     simultaneously across every domain in `eval_domains`) to pick
-    `M_FIXED`. Same protocol as `code_v2/notebooks/10_digits_bald.ipynb`
+    `M_FIXED`. Same protocol as `notebooks/10_digits_bald.ipynb`
     and `sentiment_calibration.ipynb`, reused here instead of re-derived.
 
     Returns dict(laplace, M_FIXED, convergence, ref_epi)."""
